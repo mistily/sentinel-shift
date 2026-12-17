@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+coverage/
+*.log
+.omega/workspace/
+.omega/workflow-runs.json
+.omega/workflow-runs.sqlite*
+.omega/memory.json
+.omega/connect.json
