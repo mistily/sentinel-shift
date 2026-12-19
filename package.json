@@ -1,4 +1,13 @@
 {
+  "name": "sentinel-shift",
+  "version": "1.0.0",
+  "description": "Autonomous npm dependency maintenance system.",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "start": "node src/index.ts",
+    "test": "node --test src/**/*.test.ts"
+  },
   "dependencies": {
     "@future-agi/omega-core": "^1.4.2",
     "@future-agi/omega-memory": "^1.4.2",

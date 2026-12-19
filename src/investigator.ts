@@ -2,7 +2,7 @@
  * Dependency Investigator: Discover and analyze npm dependencies.
  */
 import { agent, tool } from "@future-agi/omega-sdk";
-import { runNpmOutdated, runNpmAudit } from "./utils";
+import { runNpmOutdated, runNpmAudit } from "./utils.ts";
 
 const investigatorTools = [
   tool({

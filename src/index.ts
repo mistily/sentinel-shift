@@ -2,24 +2,17 @@
  * Sentinel Shift: Main Orchestrator.
  */
 import { createOmega } from "@future-agi/omega-core";
-import { dependencyInvestigator } from "./investigator";
-import { dependencyRepairTeam } from "./repairer";
-
-const omega = createOmega({
-  agents: [dependencyInvestigator],
-  // Durable settings would go here in a full Omega integration
-});
+import { dependencyInvestigator } from "./investigator.ts";
+import { logExecution } from "./utils.ts";
 
 async function runSentinelShift() {
   console.log("Sentinel Shift starting...");
   
-  // 1. Investigation
-  const investigationRun = await omega.runWorkflow(dependencyInvestigator, "Check dependencies");
-  console.log("Investigation complete:", investigationRun.output);
+  const omega = createOmega({ agents: [dependencyInvestigator] });
+  const result = await omega.runWorkflow(dependencyInvestigator, "Check dependencies");
   
-  // 2. Repair (Simplified orchestration for demo)
-  const repairRun = await omega.runWorkflow(dependencyRepairTeam, investigationRun.output);
-  console.log("Repair complete:", repairRun.output);
+  await logExecution("INVESTIGATION", result.output);
+  console.log("Investigation complete.");
 }
 
 runSentinelShift().catch(console.error);

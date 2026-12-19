@@ -1,8 +1,9 @@
 /**
  * Dependency Repairer: Team of agents to apply and verify repairs.
  */
-import { agent, tool, defineTeam } from "@future-agi/omega-sdk";
-import { execAsync } from "./utils";
+import { agent, tool } from "@future-agi/omega-sdk";
+import { defineTeam } from "@future-agi/omega-core";
+import { execAsync } from "./utils.ts";
 
 const repairTools = [
   tool({
@@ -44,8 +45,10 @@ const verifier = agent({
   tools: [repairTools[1]],
 });
 
+export const repairAgents = [applier, verifier];
+
 export const dependencyRepairTeam = defineTeam({
   name: "Dependency Repair Team",
-  agents: [applier, verifier],
+  agents: repairAgents,
   handoff: "previous",
 });
