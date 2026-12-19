@@ -3,6 +3,7 @@
  */
 import { agent, tool } from "@future-agi/omega-sdk";
 import { defineTeam } from "@future-agi/omega-core";
+import { QuotaScheduler } from "./quota-scheduler.mjs";
 import { execAsync } from "./utils.ts";
 
 const repairTools = [
@@ -10,7 +11,7 @@ const repairTools = [
     name: "apply_upgrade",
     description: "Apply a dependency upgrade in a new git branch.",
     inputSchema: { type: "object", properties: { pkg: { type: "string" }, version: { type: "string" } }, required: ["pkg", "version"] },
-    execute: async ({ pkg, version }) => {
+    execute: async ({ pkg, version, scheduler }) => {
       await execAsync(`git checkout -b fix/${pkg}-${version}`);
       await execAsync(`npm install ${pkg}@${version}`);
       return { success: true };
@@ -20,7 +21,7 @@ const repairTools = [
     name: "verify_repair",
     description: "Run build and test to verify the repair.",
     inputSchema: {},
-    execute: async () => {
+    execute: async ({ scheduler }) => {
       try {
         await execAsync("npm run build && npm test");
         return { ok: true };

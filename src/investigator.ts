@@ -2,6 +2,7 @@
  * Dependency Investigator: Discover and analyze npm dependencies.
  */
 import { agent, tool } from "@future-agi/omega-sdk";
+import { QuotaScheduler } from "./quota-scheduler.mjs";
 import { runNpmOutdated, runNpmAudit } from "./utils.ts";
 
 const investigatorTools = [
@@ -9,7 +10,8 @@ const investigatorTools = [
     name: "get_dependency_status",
     description: "Get the current outdated and vulnerable dependencies.",
     inputSchema: {},
-    execute: async () => {
+    execute: async ({ scheduler }) => {
+      // Logic for model request via scheduler would go here if needed.
       const [outdated, audit] = await Promise.all([runNpmOutdated(), runNpmAudit()]);
       return { outdated, audit };
     },
