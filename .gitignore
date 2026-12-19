@@ -10,3 +10,4 @@ coverage/
 .omega/workflow-runs.sqlite*
 .omega/memory.json
 .omega/connect.json
+.sentinel-quota/
