@@ -12,7 +12,7 @@ async function runSentinelShift() {
   const scheduler = await QuotaScheduler.open({ stateFile: 'runs/quota.json', providerScope: 'gemini' });
   
   const omega = createOmega({ agents: [dependencyInvestigator] });
-  const result = await omega.runWorkflow(dependencyInvestigator, "Check dependencies", { scheduler });
+  const result = await omega.run("investigator", "Check dependencies");
   
   await logExecution("INVESTIGATION", result.output);
   console.log("Investigation complete.");
