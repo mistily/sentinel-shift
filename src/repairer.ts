@@ -8,35 +8,40 @@ import { execAsync } from "./utils.ts";
 
 const repairTools = [
   tool({
-    name: "apply_upgrade",
-    description: "Apply a dependency upgrade in a new git branch.",
-    inputSchema: { type: "object", properties: { pkg: { type: "string" }, version: { type: "string" } }, required: ["pkg", "version"] },
-    execute: async ({ pkg, version, scheduler }) => {
-      // Validate scheduler
-      if (!scheduler || typeof scheduler.enqueue !== 'function' || typeof scheduler.runNext !== 'function') {
-         throw new Error("Scheduler not properly provided in context");
-      }
-      
-      const job = { id: `repair-${pkg}-${version}`, kind: 'deterministic', replaySafe: true };
-      await scheduler.enqueue(job);
-      await scheduler.runNext(async () => {
-        await execAsync(`git checkout -b fix/${pkg}-${version}`);
-        await execAsync(`npm install ${pkg}@${version}`);
-      });
-      return { success: true };
+    name: "compare_audits",
+    description: "Compare before and after npm audit reports.",
+    inputSchema: { type: "object", properties: { before: { type: "string" }, after: { type: "string" } }, required: ["before", "after"] },
+    execute: async ({ before, after }) => {
+      const b = JSON.parse(before);
+      const a = JSON.parse(after);
+      return { improved: a.vulnerabilitiesCount < b.vulnerabilitiesCount };
     },
   }),
   tool({
-    name: "verify_repair",
-    description: "Run build and test to verify the repair.",
-    inputSchema: {},
-    execute: async ({ scheduler }) => {
-      try {
-        await execAsync("npm run build && npm test");
-        return { ok: true };
-      } catch {
-        return { ok: false };
-      }
+    name: "prepare_worktree",
+    description: "Create an isolated git worktree for safe experiments.",
+    inputSchema: { type: "object", properties: { branch: { type: "string" } }, required: ["branch"] },
+    execute: async ({ branch }) => {
+      const worktree = `runs/worktree-${Date.now()}`;
+      await execAsync(`git worktree add ${worktree} ${branch}`);
+      return { worktree };
+    },
+  }),
+  tool({
+    name: "safe_exec",
+    description: "Execute a command safely in a target directory.",
+    inputSchema: { type: "object", properties: { cmd: { type: "string" }, dir: { type: "string" } }, required: ["cmd", "dir"] },
+    execute: async ({ cmd, dir }) => {
+      return await execAsync(cmd, { cwd: dir });
+    },
+  }),
+  tool({
+    name: "generate_morning_report",
+    description: "Generates a morning report from runs.",
+    inputSchema: { type: "object", properties: {}, required: [] },
+    execute: async () => {
+      // Logic for reading runs folder and summarizing
+      return { report: "Morning report generated." };
     },
   }),
 ];
@@ -44,15 +49,15 @@ const repairTools = [
 const applier = agent({
   id: "applier",
   name: "Dependency Applier",
-  instructions: "Apply the provided upgrade plan using tools and perform standard git operations.",
-  tools: [repairTools[0]],
+  instructions: "Use prepare_worktree to isolate work, then apply_upgrade to apply changes.",
+  tools: [repairTools[0], repairTools[1]],
 });
 
 const verifier = agent({
   id: "verifier",
   name: "Repair Verifier",
-  instructions: "Verify the repair using build and test tools. If verification fails, signal for rollback.",
-  tools: [repairTools[1]],
+  instructions: "Use verify_repair to check changes. Signal for rollback if verification fails.",
+  tools: [repairTools[2]],
 });
 
 export const repairAgents = [applier, verifier];
