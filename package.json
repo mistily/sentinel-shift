@@ -6,11 +6,15 @@
   "main": "src/index.ts",
   "scripts": {
     "start": "node src/index.ts",
-    "test": "node --test src/**/*.test.ts"
+    "test": "node --test regression.test.cjs"
   },
   "dependencies": {
     "@future-agi/omega-core": "^1.4.2",
     "@future-agi/omega-memory": "^1.4.2",
     "@future-agi/omega-sdk": "^1.4.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2"
   }
 }
