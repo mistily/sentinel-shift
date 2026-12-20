@@ -14,7 +14,14 @@ async function runSentinelShift() {
   const omega = createOmega({ agents: [dependencyInvestigator] });
   const result = await omega.run("investigator", "Check dependencies");
   
-  await logExecution("INVESTIGATION", result.output);
+  await logExecution("INVESTIGATION", {
+  runId: result.id,
+  agentId: result.agentId,
+  content: result.content,
+  traceId: result.traceId,
+  usage: result.usage,
+  stopReason: result.stopReason
+});
   console.log("Investigation complete.");
   await scheduler.close();
 }
