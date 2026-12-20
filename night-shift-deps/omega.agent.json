@@ -272,7 +272,7 @@
   "sandbox": {
     "mode": "local",
     "root": ".omega/workspace",
-    "network": "none",
+    "network": "full",
     "timeoutMs": 60000,
     "inheritEnv": false,
     "commandAllowlist": [
