@@ -12,8 +12,17 @@ const repairTools = [
     description: "Apply a dependency upgrade in a new git branch.",
     inputSchema: { type: "object", properties: { pkg: { type: "string" }, version: { type: "string" } }, required: ["pkg", "version"] },
     execute: async ({ pkg, version, scheduler }) => {
-      await execAsync(`git checkout -b fix/${pkg}-${version}`);
-      await execAsync(`npm install ${pkg}@${version}`);
+      // Validate scheduler
+      if (!scheduler || typeof scheduler.enqueue !== 'function' || typeof scheduler.runNext !== 'function') {
+         throw new Error("Scheduler not properly provided in context");
+      }
+      
+      const job = { id: `repair-${pkg}-${version}`, kind: 'deterministic', replaySafe: true };
+      await scheduler.enqueue(job);
+      await scheduler.runNext(async () => {
+        await execAsync(`git checkout -b fix/${pkg}-${version}`);
+        await execAsync(`npm install ${pkg}@${version}`);
+      });
       return { success: true };
     },
   }),

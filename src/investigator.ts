@@ -11,9 +11,19 @@ const investigatorTools = [
     description: "Get the current outdated and vulnerable dependencies.",
     inputSchema: {},
     execute: async ({ scheduler }) => {
-      // Logic for model request via scheduler would go here if needed.
-      const [outdated, audit] = await Promise.all([runNpmOutdated(), runNpmAudit()]);
-      return { outdated, audit };
+      // Use the scheduler instance passed from omega workflow context.
+      // Assuming scheduler is provided in the tools execution context.
+      if (!scheduler || typeof scheduler.enqueue !== 'function' || typeof scheduler.runNext !== 'function') {
+         throw new Error("Scheduler not properly provided in context");
+      }
+      
+      const job = { id: 'investigator-analysis', kind: 'model', estimatedInputTokens: 5000, replaySafe: true };
+      await scheduler.enqueue(job);
+      const result = await scheduler.runNext(async () => {
+        const [outdated, audit] = await Promise.all([runNpmOutdated(), runNpmAudit()]);
+        return { inputTokens: 5000 };
+      });
+      return { outdated, audit, status: result.status };
     },
   }),
 ];
