@@ -6,7 +6,11 @@
   "main": "src/index.ts",
   "scripts": {
     "start": "node src/index.ts",
-    "test": "node --test regression.test.cjs"
+    "test": "node --test tests/quota-scheduler.test.mjs && npm --prefix sentinel-test test",
+    "typecheck": "tsc --noEmit",
+    "night": "node scripts/night-watch.mjs night",
+    "demo": "node scripts/night-watch.mjs demo",
+    "resume": "node scripts/night-watch.mjs night --resume"
   },
   "dependencies": {
     "@future-agi/omega-core": "^1.4.2",
